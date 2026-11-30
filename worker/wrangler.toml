@@ -1,0 +1,27 @@
+name = "varsha-portfolio-chat"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Load profile.md as a plain string.
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+[ai]
+binding = "AI"
+
+# 8 questions per minute per visitor IP.
+[[ratelimits]]
+name = "CHAT_RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 8, period = 60 }
+
+[vars]
+# Only these sites may call the API (plus localhost and private network addresses, for local testing).
+ALLOWED_ORIGINS = "https://varsharavichandran06.github.io"
+# Swap models here without touching code (any Workers AI text model ID).
+SCOPE_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"
+ANSWER_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+# Must be a non-reasoning model (it gets a 60-token budget for a one-line verdict).
+PRIVACY_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"

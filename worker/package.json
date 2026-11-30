@@ -1,0 +1,15 @@
+{
+  "name": "varsha-portfolio-chat",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "logs": "wrangler tail",
+    "test": "node --test test/pipeline.test.mjs",
+    "eval": "node scripts/eval.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

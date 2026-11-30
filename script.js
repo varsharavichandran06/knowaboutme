@@ -172,85 +172,186 @@ if (footerYear) {
     footerYear.textContent = `© ${currentYear} Varsha Ravichandran. All rights reserved.`;
 }
 
-/* Chat widget frontend (disabled for now, backend not deployed)
-const chatToggle = document.getElementById('chatToggle');
-const chatWindow = document.getElementById('chatWindow');
-const chatClose = document.getElementById('chatClose');
-const chatMessages = document.getElementById('chatMessages');
-const sendQuestion = document.getElementById('sendQuestion');
-const questionInput = document.getElementById('questionInput');
+/* Chat assistant widget.
+   Backend: worker/ (Cloudflare Worker running open-source models on Workers AI).
+   After `npm run deploy` in worker/, paste the Worker URL below. Until then the
+   widget stays hidden on the live site (it still shows on localhost for testing). */
+const CHAT_API_URL = 'https://varsha-portfolio-chat.knowaboutvarsha.workers.dev/api/chat';
 
-let greeted = false;
-let conversationHistory = [];
+(function initChat() {
+    const widget = document.getElementById('chatWidget');
+    if (!widget) return;
 
-function addMessage(text, who='bot'){
-    const div = document.createElement('div');
-    div.className = 'chat-msg ' + (who === 'user' ? 'user' : 'bot');
-    div.textContent = text;
-    chatMessages.appendChild(div);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-}
+    const configured = !CHAT_API_URL.includes('YOUR-SUBDOMAIN');
+    const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname) || location.protocol === 'file:';
+    if (!configured && !isLocal) return; // keep hidden on the live site until the backend is deployed
+    widget.hidden = false;
 
-chatToggle?.addEventListener('click', () => {
-    chatWindow.classList.toggle('active');
-    const isActive = chatWindow.classList.contains('active');
-    chatWindow.setAttribute('aria-hidden', !isActive);
-    // initial greeting when first opened
-    if (isActive && !greeted) {
-        setTimeout(() => addMessage("Hi, this is Varsha. I'm happy to answer any questions about me!", 'bot'), 200);
-        greeted = true;
-    }
-});
+    const toggle = document.getElementById('chatToggle');
+    const win = document.getElementById('chatWindow');
+    const closeBtn = document.getElementById('chatClose');
+    const messagesEl = document.getElementById('chatMessages');
+    const suggestionsEl = document.getElementById('chatSuggestions');
+    const form = document.getElementById('chatForm');
+    const input = document.getElementById('questionInput');
+    const sendBtn = document.getElementById('sendQuestion');
 
-chatClose?.addEventListener('click', () => {
-    chatWindow.classList.remove('active');
-    chatWindow.setAttribute('aria-hidden', 'true');
-});
+    // Chips read in my voice; clicking one asks the matching question.
+    const SUGGESTIONS = [
+        { label: 'My target roles', question: 'What roles are you looking for?' },
+        { label: 'My visa status', question: 'Do you need visa sponsorship?' },
+        { label: 'My best project', question: "What's your best project?" },
+        { label: 'My top skills', question: 'What are your top skills?' },
+    ];
+    const history = [];
+    let greeted = false;
+    let busy = false;
 
-async function askQuestion(){
-    const q = questionInput.value.trim();
-    if (!q) return;
-    addMessage(q, 'user');
-    conversationHistory.push({ role: 'user', content: q });
-    questionInput.value = '';
-    addMessage('Thinking...', 'bot');
-
-    try {
-        const res = await fetch('/api/ask', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ messages: conversationHistory })
-        });
-        const data = await res.json();
-        // remove the 'Thinking...' placeholder
-        const last = chatMessages.querySelector('.chat-msg.bot:last-child');
-        if (last && last.textContent === 'Thinking...') last.remove();
-        if (res.ok) {
-            addMessage(data.answer || 'No answer returned', 'bot');
-            conversationHistory.push({ role: 'assistant', content: data.answer || '' });
-        } else {
-            addMessage(data.error || 'Error from server', 'bot');
-            conversationHistory.pop(); // drop the unanswered question so retries stay clean
+    // Renders plain text safely: "- " lines become bullets, **bold**, and links/emails become clickable.
+    function renderRich(text, container) {
+        const LINK_RE = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?]|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi;
+        function appendInline(parent, str) {
+            str.split(/(\*\*[^*]+\*\*)/g).forEach((chunk) => {
+                if (/^\*\*[^*]+\*\*$/.test(chunk)) {
+                    const b = document.createElement('strong');
+                    b.textContent = chunk.slice(2, -2);
+                    parent.appendChild(b);
+                    return;
+                }
+                let last = 0;
+                chunk.replace(LINK_RE, (m, _g, idx) => {
+                    parent.appendChild(document.createTextNode(chunk.slice(last, idx)));
+                    const a = document.createElement('a');
+                    a.textContent = m;
+                    a.href = m.includes('@') && !m.startsWith('http') ? `mailto:${m}` : m;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    parent.appendChild(a);
+                    last = idx + m.length;
+                    return m;
+                });
+                parent.appendChild(document.createTextNode(chunk.slice(last)));
+            });
         }
-    } catch (err) {
-        console.error(err);
-        const last = chatMessages.querySelector('.chat-msg.bot:last-child');
-        if (last && last.textContent === 'Thinking...') last.remove();
-        addMessage('Failed to get answer (network).', 'bot');
-        conversationHistory.pop();
+        let list = null;
+        text.split('\n').forEach((line) => {
+            const bullet = line.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)/);
+            if (bullet) {
+                if (!list) { list = document.createElement('ul'); container.appendChild(list); }
+                const li = document.createElement('li');
+                appendInline(li, bullet[1]);
+                list.appendChild(li);
+            } else if (line.trim()) {
+                list = null;
+                const p = document.createElement('p');
+                appendInline(p, line);
+                container.appendChild(p);
+            }
+        });
     }
-}
 
-sendQuestion?.addEventListener('click', askQuestion);
+    function addMessage(text, who) {
+        const div = document.createElement('div');
+        div.className = `chat-msg ${who}`;
+        if (who === 'bot') renderRich(text, div); else div.textContent = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
+    }
 
-// allow Enter to send
-questionInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
+    function showTyping() {
+        const div = document.createElement('div');
+        div.className = 'chat-msg bot chat-typing';
+        div.setAttribute('aria-label', 'Assistant is typing');
+        div.innerHTML = '<span></span><span></span><span></span>';
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
+    }
+
+    function renderSuggestions() {
+        suggestionsEl.innerHTML = '';
+        SUGGESTIONS.forEach((s) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chat-chip';
+            b.textContent = s.label;
+            b.addEventListener('click', () => ask(s.question));
+            suggestionsEl.appendChild(b);
+        });
+    }
+
+    function setOpen(open) {
+        win.classList.toggle('active', open);
+        widget.classList.toggle('open', open);
+        if (open) widget.classList.add('seen');
+        win.setAttribute('aria-hidden', String(!open));
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close chat with Varsha' : 'Chat with Varsha');
+        if (open) {
+            if (!greeted) {
+                addMessage("Hi, I'm Varsha! Thanks for stopping by. Ask me about the roles I'm looking for, my skills, projects, experience or work authorization.", 'bot');
+                renderSuggestions();
+                greeted = true;
+            }
+            setTimeout(() => input.focus(), 150);
+        } else {
+            toggle.focus();
+        }
+    }
+
+    async function ask(question) {
+        const q = question.trim();
+        if (!q || busy) return;
+        busy = true;
+        sendBtn.disabled = true;
+        suggestionsEl.innerHTML = '';
+        addMessage(q, 'user');
+        history.push({ role: 'user', content: q });
+        input.value = '';
+        const typing = showTyping();
+
+        let answer;
+        try {
+            if (!configured) throw new Error('not configured');
+            const res = await fetch(CHAT_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ messages: history.slice(-8) }),
+            });
+            const data = await res.json().catch(() => ({}));
+            answer = data.answer || data.error;
+        } catch (err) {
+            answer = null;
+        }
+        typing.remove();
+
+        if (answer) {
+            addMessage(answer, 'bot');
+            history.push({ role: 'assistant', content: answer });
+        } else {
+            let msg = "Sorry, my chat isn't working right now. Please email me at varsharavichandran6@gmail.com.";
+            if (!configured) msg = 'The assistant backend is not connected yet. Set CHAT_API_URL in script.js.';
+            // Browsers send Origin "null" from file:// pages, which the backend rejects.
+            else if (location.protocol === 'file:') msg = 'The assistant only works when the site is served over http (for example VS Code Live Server, or the live GitHub Pages site), not opened as a file.';
+            addMessage(msg, 'bot');
+            history.pop(); // drop the unanswered question so the next request stays clean
+        }
+        busy = false;
+        sendBtn.disabled = false;
+        input.focus();
+    }
+
+    toggle.addEventListener('click', () => setOpen(!win.classList.contains('active')));
+    closeBtn.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && win.classList.contains('active')) setOpen(false);
+    });
+    form.addEventListener('submit', (e) => {
         e.preventDefault();
-        askQuestion();
-    }
-});
-*/
+        ask(input.value);
+    });
+})();
 
 /* Contact form, custom-styled inputs, submitted directly to Google Forms
    behind the scenes (no visible Google UI, no backend server).

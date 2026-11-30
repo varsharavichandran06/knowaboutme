@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Varsha Ravichandran | GenAI Engineer & Software Developer</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -1117,24 +1117,33 @@
         </div>
     </footer>
 
-    <!-- Chat widget (disabled for now. Backend not deployed)
-    <div id="chatWidget" class="chat-widget">
-        <button id="chatToggle" class="chat-toggle">💬</button>
-        <div id="chatWindow" class="chat-window" aria-hidden="true">
+    <!-- Chat assistant. Backend: worker/ (Cloudflare Workers AI). Hidden until CHAT_API_URL in script.js is set. -->
+    <div id="chatWidget" class="chat-widget" hidden>
+        <div id="chatWindow" class="chat-window" role="dialog" aria-labelledby="chatTitle" aria-hidden="true">
             <div class="chat-header">
-                <h4>Ask about my experience</h4>
-                <button id="chatClose" class="chat-close" aria-label="Close chat">✕</button>
+                <div class="chat-header-info">
+                    <span class="chat-avatar" aria-hidden="true">VR</span>
+                    <div>
+                        <h4 id="chatTitle">Chat with Varsha</h4>
+                        <p class="chat-subtitle">AI version of me · career questions only</p>
+                    </div>
+                </div>
+                <button id="chatClose" class="chat-close" type="button" aria-label="Close chat"><i class="fas fa-xmark"></i></button>
             </div>
             <div id="chatMessages" class="chat-messages" role="log" aria-live="polite"></div>
-
-            <div class="chat-controls">
-                <input type="text" id="questionInput" placeholder="Ask a question..." aria-label="Question input">
-                <button id="sendQuestion" class="btn">Send</button>
-            </div>
+            <div id="chatSuggestions" class="chat-suggestions"></div>
+            <form id="chatForm" class="chat-controls">
+                <input type="text" id="questionInput" maxlength="500" autocomplete="off" placeholder="Ask me about roles, skills, projects..." aria-label="Your question">
+                <button id="sendQuestion" type="submit" aria-label="Send question"><i class="fas fa-paper-plane"></i></button>
+            </form>
+            <p class="chat-disclaimer">Answers are AI-generated from my profile. Email me to confirm details.</p>
         </div>
+        <button id="chatToggle" class="chat-toggle" type="button" aria-label="Chat with Varsha" aria-expanded="false" aria-controls="chatWindow">
+            <i class="fas fa-comment-dots chat-icon-open"></i>
+            <i class="fas fa-xmark chat-icon-close"></i>
+        </button>
     </div>
-    -->
 
-    <script src="script.js"></script>
+    <script src="script.js?v=2"></script>
 </body>
 </html>
