@@ -142,3 +142,15 @@ test('scope model error returns the unavailable message', async () => {
     assert.equal(r.status, 'error');
     assert.match(r.answer, /varsharavichandran6@gmail\.com/);
 });
+
+test('naturalize turns lists and dashes into plain conversational text', async () => {
+    const { naturalize } = await import('../src/pipeline.js');
+    assert.equal(
+        naturalize('My top skills:\n- RAG systems\n- **LLM agents**\n- full-stack AI'),
+        'My top skills: RAG systems. LLM agents. full-stack AI.',
+    );
+    assert.equal(naturalize('Yes—this is an AI version of me.'), 'Yes, this is an AI version of me.');
+    assert.equal(naturalize('I built it fast – in a week - and shipped it.'), 'I built it fast, in a week, and shipped it.');
+    assert.equal(naturalize('Full-time, self-correcting, 2-3 years.'), 'Full-time, self-correcting, 2-3 years.');
+    assert.equal(naturalize('First para.\n\nSecond para.'), 'First para.\n\nSecond para.');
+});

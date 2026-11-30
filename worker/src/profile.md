@@ -101,7 +101,7 @@ Varsha built this chat assistant as a guarded LLM pipeline running in a Cloudfla
 - ML tools: PyTorch, scikit-learn, Pandas, NumPy, MLflow. Also Git, Jira, Agile.
 
 ## Education
-- MS in Computer Science, University of Massachusetts Amherst, Aug 2024 - May 2026. GPA 3.96/4.0. Coursework: Advanced NLP, Trustworthy and Responsible AI, Reinforcement Learning, Advanced Algorithms, Information Retrieval, Systems for Data Science.
+- MS in Computer Science, University of Massachusetts Amherst, Aug 2024 - May 2026. She has completed this degree (graduated May 2026). GPA 3.96/4.0. Coursework: Advanced NLP, Trustworthy and Responsible AI, Reinforcement Learning, Advanced Algorithms, Information Retrieval, Systems for Data Science.
 - B.E. in Computer Science and Engineering, SSN College of Engineering, Chennai, India, 2018 - 2022. GPA 3.47/4.0, First Class with Distinction.
 
 ## Certifications

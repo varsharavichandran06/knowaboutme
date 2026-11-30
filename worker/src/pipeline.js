@@ -64,6 +64,39 @@ export function findUnapprovedContacts(text, allow) {
     return problems;
 }
 
+// Keeps replies conversational even if the model slips: list markers become plain sentences,
+// dash punctuation (" - ", "–", "—") becomes commas, and bold markup is dropped.
+// Hyphenated words ("full-time", "self-correcting") are left alone.
+export function naturalize(text) {
+    const paragraphs = [];
+    let current = [];
+    for (const raw of text.replace(/\r/g, '').split('\n')) {
+        const line = raw.trim();
+        if (!line) {
+            if (current.length) paragraphs.push(current.join(' '));
+            current = [];
+            continue;
+        }
+        const item = line.match(/^(?:[-*•–—]|\d+[.)])\s+(.*)$/);
+        if (item) {
+            let s = item[1].trim();
+            if (!/[.!?:]$/.test(s)) s += '.';
+            current.push(s);
+        } else {
+            current.push(line);
+        }
+    }
+    if (current.length) paragraphs.push(current.join(' '));
+    return paragraphs.join('\n\n')
+        .replace(/\*\*(.+?)\*\*/g, '$1')
+        .replace(/\s*[—–]\s*/g, ', ')
+        .replace(/\s+-\s+/g, ', ')
+        .replace(/,\s*,/g, ',')
+        .replace(/,\s*([.!?])/g, '$1')
+        .replace(/:\s*\./g, '.')
+        .trim();
+}
+
 // Workers AI models return text in a few shapes depending on the model family.
 export function extractText(result) {
     if (result == null) return '';
@@ -208,6 +241,7 @@ export async function runChat({ messages, ai, profile, models = DEFAULT_MODELS, 
         return { status: 'error', answer: canned.unavailable };
     }
     if (!draft) return { status: 'error', answer: canned.unavailable };
+    draft = naturalize(draft); // the privacy check below reviews exactly what the visitor will see
 
     // 3a. Deterministic check: no emails, phone numbers or links except the approved ones.
     const leaks = findUnapprovedContacts(draft, allow);
