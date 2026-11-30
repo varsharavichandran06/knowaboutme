@@ -89,7 +89,7 @@ AI inference, LLM harnesses and agent observability. She is keen to work on thes
 - CS220-bot, a VS Code extension. Flags code smells in real time (cyclic imports, deep nesting, duplicate code) and uses LangChain and OpenAI to leave contextual, playfully sarcastic inline review comments.
 
 ## About this assistant
-Varsha built this chat assistant with open-source models on Cloudflare Workers AI. One model (Llama 3.1 8B) checks that each question is about her career, a second model (Llama 3.3 70B) answers only from her approved profile, and a third model (Mistral Small 3.1 24B) plus a code check review every reply for private information before it is shown. The site itself is static on GitHub Pages; the assistant runs as a Cloudflare Worker.
+Varsha built this chat assistant as a guarded LLM pipeline running in a Cloudflare Worker. A guard model (GPT-4o mini) first checks that each question is about her career, an answer model (GPT-6 Luna) answers only from her approved profile, and then a code check plus a separate review model (GPT-4o mini) inspect every reply for private information before it is shown. The models are swappable per stage, including open-source models on Cloudflare Workers AI. The site itself is static on GitHub Pages.
 
 ## Technical skills
 - AI/ML: agentic AI, generative AI, LLMs, RAG, multi-agent systems, agent orchestration, prompt engineering, reinforcement learning, preference-based RL fine-tuning, NLP, machine learning, model fine-tuning, model evaluation, information retrieval, Responsible AI.

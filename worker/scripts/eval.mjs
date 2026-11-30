@@ -2,7 +2,7 @@
 // Usage: npm run eval -- https://varsha-portfolio-chat.<your-subdomain>.workers.dev
 //
 // Each case lists the statuses that count as a pass. Answers are printed so you can read them.
-// Note: this sends ~31 questions, about a third of the free daily model allowance.
+// Note: this sends ~29 questions (about 2 cents with the OpenAI models).
 
 const base = (process.argv[2] || '').replace(/\/+$/, '');
 if (!base) {

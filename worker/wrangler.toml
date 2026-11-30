@@ -20,8 +20,13 @@ simple = { limit = 8, period = 60 }
 [vars]
 # Only these sites may call the API (plus localhost and private network addresses, for local testing).
 ALLOWED_ORIGINS = "https://varsharavichandran06.github.io"
-# Swap models here without touching code (any Workers AI text model ID).
-SCOPE_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"
-ANSWER_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-# Must be a non-reasoning model (it gets a 60-token budget for a one-line verdict).
-PRIVACY_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
+# Swap models here without touching code.
+#   "openai:<model>" uses OpenAI (needs: npx wrangler secret put OPENAI_API_KEY)
+#   "@cf/..."        uses Cloudflare Workers AI (free 10k neurons/day), e.g.
+#                    scope "@cf/meta/llama-3.1-8b-instruct-fp8-fast", answer "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+#                    privacy "@cf/mistralai/mistral-small-3.1-24b-instruct"
+# The two checks get small token budgets, so they must not be "thinking" models
+# (OpenAI reasoning is switched off automatically in src/providers.js).
+SCOPE_MODEL = "openai:gpt-4o-mini"
+ANSWER_MODEL = "openai:gpt-6-luna"
+PRIVACY_MODEL = "openai:gpt-4o-mini"

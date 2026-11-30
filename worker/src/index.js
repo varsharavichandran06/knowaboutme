@@ -1,8 +1,9 @@
 // Cloudflare Worker: POST /api/chat
-// Answers questions about Varsha using open-source models on Workers AI.
+// Answers questions about Varsha. Models are set per stage in wrangler.toml (OpenAI or Workers AI).
 
 import PROFILE from './profile.md';
 import { runChat, cleanMessages, cannedReplies, DEFAULT_MODELS } from './pipeline.js';
+import { makeModelRunner } from './providers.js';
 
 function corsHeaders(origin) {
     return {
@@ -71,7 +72,7 @@ export default {
             // Logs record which stage decided, never the visitor's text.
             const result = await runChat({
                 messages: cleaned.messages,
-                ai: env.AI,
+                ai: makeModelRunner(env),
                 profile: PROFILE,
                 models,
                 log: (entry) => console.log(JSON.stringify(entry)),
