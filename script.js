@@ -195,13 +195,13 @@ const CHAT_API_URL = 'https://varsha-portfolio-chat.knowaboutvarsha.workers.dev/
     const form = document.getElementById('chatForm');
     const input = document.getElementById('questionInput');
     const sendBtn = document.getElementById('sendQuestion');
-
-    // Chips read in my voice; clicking one asks the matching question.
+ 
+    // Chips are worded as the visitor asking me; clicking one sends the matching question.
     const SUGGESTIONS = [
-        { label: 'My target roles', question: 'What roles are you looking for?' },
-        { label: 'My visa status', question: 'Do you need visa sponsorship?' },
-        { label: 'My best project', question: "What's your best project?" },
-        { label: 'My top skills', question: 'What are your top skills?' },
+        { label: 'Your target roles', question: 'What roles are you looking for?' },
+        { label: 'Your visa status', question: 'Do you need visa sponsorship?' },
+        { label: 'Your best project', question: "What's your best project?" },
+        { label: 'Your top skills', question: 'What are your top skills?' },
     ];
     const history = [];
     let greeted = false;
