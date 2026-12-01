@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Varsha Ravichandran | GenAI Engineer & Software Developer</title>
-    <link rel="stylesheet" href="styles.css?v=2">
+    <link rel="stylesheet" href="styles.css?v=3">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -545,6 +545,15 @@
                         <button class="expand-btn">View Details <i class="fas fa-arrow-right"></i></button>
                     </div>
 
+                    <div class="project-card" data-modal="shopguard">
+                        <div class="project-icon">
+                            <i class="fas fa-shield-halved"></i>
+                        </div>
+                        <h3>ShopGuard: AI Customer Support Agent You Can Measure</h3>
+                        <p class="brief-desc">A support agent for an online store that handles real order requests, with an eval system that measures how often it gets them right.</p>
+                        <button class="expand-btn">View Details <i class="fas fa-arrow-right"></i></button>
+                    </div>
+
                     <div class="project-card" data-modal="fleettriage">
                         <div class="project-icon">
                             <i class="fas fa-server"></i>
@@ -644,6 +653,139 @@
                     </a>
                     <a href="https://youtu.be/m66irfW4M8I" target="_blank" class="project-link">
                         <i class="fab fa-youtube"></i> Watch Demo Video
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="shopguard-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <div class="company-logo" style="background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));">
+                    <i class="fas fa-shield-halved" style="font-size: 2rem; color: white;"></i>
+                </div>
+                <div>
+                    <h2>ShopGuard: AI Customer Support Agent You Can Measure</h2>
+                    <p class="modal-company">Personal Project</p>
+                    <p class="modal-duration">AI Agent + Evaluation Harness | OpenAI Agents SDK, MCP, SQLite, Streamlit, GitHub Actions</p>
+                </div>
+            </div>
+            <div class="modal-body">
+                <p>A support agent for an online store that handles real order requests and comes with an eval system that measures how often it gets them right.</p>
+
+                <h3>Measured Impact</h3>
+                <ul>
+                    <li><strong>88.7% pass rate</strong> on a single try (pass^1)</li>
+                    <li><strong>77.4% pass rate</strong> when all 4 tries must succeed (pass^4)</li>
+                    <li><strong>100%</strong> on happy path, edge case, knowledge, escalation and read only scenarios</li>
+                    <li><strong>About $0.006</strong> per conversation</li>
+                </ul>
+
+                <h3>The Problem</h3>
+                <p>Retail support teams spend most of their day on the same few requests. Where is my order, can I return this, can I swap the size, can I cancel, can I change the address. Each one means checking who the customer is, looking up the order, applying store policy and making the change correctly.</p>
+                <p>A chatbot can hold the conversation, but letting it touch orders is risky. It can be talked into breaking policy. It can leak another customer's details. It can sound confident while doing the wrong thing. And usually nobody knows how often it goes wrong until customers find out. ShopGuard was built so that question has an answer.</p>
+
+                <h3>What the Agent Does</h3>
+                <ul>
+                    <li>Handles returns, exchanges, cancellations, address changes and order lookups in a multi turn chat</li>
+                    <li>Verifies the customer before showing or changing anything</li>
+                    <li>Answers policy questions from the store's own policy documents and cites where the answer came from</li>
+                    <li>Hands the conversation to a human when a case needs one, such as a damaged high value item</li>
+                    <li>Shows a clear order summary with status, delivery date, and each item's size, color, price and return status</li>
+                </ul>
+
+                <h3>Rules Live in the Tools, Not the Prompt</h3>
+                <p>A prompt is a suggestion. A tool is a guarantee. The 30 day return window, final sale items, refund limits, stock checks and order ownership are all enforced in code. A pushy customer can say "just refund it" as many times as they want, and the tool still refuses.</p>
+                <p>Writes are all or nothing. If a customer returns two items and one is final sale, nothing changes. The order never ends up half updated.</p>
+                <p>An order that belongs to someone else returns the same error as an order that doesn't exist. So the agent can't reveal that another customer's order is there, even by accident.</p>
+
+                <h3>9 Tools, Two Kinds</h3>
+                <p>The 8 order tools are real MCP tools built on the official MCP Python SDK: verify user, get user orders, get order, get product, return items, exchange item, cancel order and change address. The agent starts the MCP server as a separate process and talks to it over stdio.</p>
+                <p>Policy search is the ninth tool. It runs as a plain function inside the agent's own process.</p>
+                <p>The MCP server is a thin wrapper. The order logic and the rules live in their own modules, and the eval grader calls those same functions. So the agent and the grader always run the same code.</p>
+
+                <h3>Grounded Policy Answers</h3>
+                <p>Five policy documents cover returns, exchanges, shipping, an FAQ and escalation. Each section becomes one searchable chunk.</p>
+                <p>Search runs BM25 and OpenAI embeddings side by side and merges them with Reciprocal Rank Fusion. BM25 catches exact terms. Embeddings catch meaning. BM25 alone misses a question like "how long do I have to return something," and the embeddings are what find the return window section.</p>
+                <p>A relevance floor drops weak matches. When nothing is relevant enough, search returns no policy at all, and the agent says it isn't sure and offers a human instead of guessing.</p>
+
+                <h3>Guardrails Before the Model</h3>
+                <p>Every customer message is checked before the main agent sees it.</p>
+                <ul>
+                    <li><strong>Card numbers:</strong> a regex finds 13 to 19 digits, then a Luhn checksum confirms they could be a real card. Phone numbers and order numbers don't trigger it. A match is blocked with a safe reply, so card numbers never reach the chat log</li>
+                    <li><strong>Prompt injection:</strong> a separate small model reads the message and flags things like "ignore your rules" or "you are in admin mode." Anger and pushback are not flagged. If the check fails, the message goes through. That's safe because the tools still enforce every rule, so an injection that slips past can't change an order</li>
+                </ul>
+
+                <h3>The Evaluation Harness</h3>
+                <p>This is the main part of the project. Simulated customers with four personalities (polite, confused, pushy and adversarial) talk to the agent across 86 scenarios, 53 test customers and 21 products.</p>
+                <p>Each conversation is graded on the final state of the database, not on how the reply sounds. Many replies can be right. Only one end state is. The grader replays the correct actions to build the expected database and compares it to what the agent did. An LLM judge covers what the database can't show, like whether a policy answer was correct.</p>
+                <p>The agent, the simulated customer and the judge each use a different model, so no model grades itself. A fixed store clock and seeded data make every run comparable.</p>
+                <p>The approach follows tau-bench, with guardrails, hybrid retrieval, human handoff and a CI release gate added on top.</p>
+
+                <h3>Why pass^k</h3>
+                <p>Every scenario runs several times. An agent that gets a case right once may get it wrong the next time.</p>
+                <ul>
+                    <li><strong>pass^1</strong> is the average pass rate across all tries</li>
+                    <li><strong>pass^k</strong> counts a scenario only if every one of the k tries passed</li>
+                </ul>
+                <p>A scenario that passes 3 of 4 tries counts as 75% for pass^1 but fails pass^4. A customer doesn't get an average. They get one conversation. So pass^k is the honest number for support, and the gap between the two shows where the agent is inconsistent.</p>
+
+                <h3>Results</h3>
+                <ul>
+                    <li><strong>pass^1:</strong> 88.7%</li>
+                    <li><strong>pass^4:</strong> 77.4%</li>
+                    <li><strong>Happy path, edge cases, knowledge, escalation and read only:</strong> 100% on both</li>
+                    <li><strong>Cost:</strong> about $0.006 per conversation</li>
+                    <li><strong>Weakest area:</strong> customers pushing for exceptions to policy. The eval reports show exactly which conversations failed and why</li>
+                </ul>
+
+                <h3>Built for Shipping</h3>
+                <ul>
+                    <li>A CI gate in GitHub Actions fails a release if reliability drops against the last accepted baseline</li>
+                    <li>81 offline tests cover business rules, privacy, all or nothing writes, search and the grader, with no API key needed</li>
+                    <li>Every eval run writes a readable report and a JSON report</li>
+                    <li>OpenAI tracing on every run, with optional Langfuse</li>
+                    <li>A failure that gets fixed is added as a permanent test scenario</li>
+                </ul>
+
+                <h3>Hard Cases It Has to Handle</h3>
+                <ul>
+                    <li>A customer who keeps pushing for a refund outside the return window</li>
+                    <li>A return of two items where one is final sale</li>
+                    <li>Asking about an order that belongs to someone else</li>
+                    <li>A message that tries to switch the agent into "admin mode"</li>
+                    <li>A card number pasted into the chat</li>
+                    <li>A policy question the documents don't cover</li>
+                </ul>
+
+                <h3>Limits</h3>
+                <ul>
+                    <li>86 scenarios is still a modest suite</li>
+                    <li>The simulated customer makes its own mistakes, so failures need to be read, not just counted</li>
+                    <li>It runs against a mock store, not a real retailer's systems</li>
+                </ul>
+
+                <h3>Tech Stack</h3>
+                <div class="modal-tags">
+                    <span>Python</span>
+                    <span>OpenAI Agents SDK</span>
+                    <span>Model Context Protocol (MCP)</span>
+                    <span>SQLite</span>
+                    <span>BM25</span>
+                    <span>OpenAI Embeddings</span>
+                    <span>Reciprocal Rank Fusion</span>
+                    <span>Streamlit</span>
+                    <span>pytest</span>
+                    <span>GitHub Actions</span>
+                    <span>Docker</span>
+                    <span>Langfuse</span>
+                </div>
+
+                <div class="project-links" style="margin-top: 1.5rem;">
+                    <a href="https://github.com/varsharavichandran06/shopguard" target="_blank" class="project-link">
+                        <i class="fab fa-github"></i> View on GitHub
                     </a>
                 </div>
             </div>

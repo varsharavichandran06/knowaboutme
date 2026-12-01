@@ -304,9 +304,13 @@ body {
     align-items: flex-end;
     gap: 14px;
     font-family: inherit;
+    /* The container spans the closed chat window's area; let clicks pass through it to the page
+       (e.g. project modal close buttons). Only the button and the open window take clicks. */
+    pointer-events: none;
 }
 
 .chat-widget[hidden] { display: none; }
+.chat-toggle { pointer-events: auto; }
 
 .chat-toggle {
     position: relative;
